@@ -1,0 +1,471 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Projet de visualisation des données immobilières françaises avec Power BI">
+  <title>Analyse du marché immobilier français</title>
+
+  <style>
+    :root {
+      --ink: #17243b;
+      --muted: #68758a;
+      --blue: #315b91;
+      --pale: #edf3f8;
+      --line: #e3e9ef;
+      --paper: #fbfcfe;
+      --white: #fff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, system-ui, sans-serif;
+      line-height: 1.65;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .wrap {
+      width: min(1100px, calc(100% - 44px));
+      margin: auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(251,252,254,.95);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+
+    nav {
+      min-height: 72px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-weight: 750;
+      font-size: 1.05rem;
+    }
+
+    .brand span { color: var(--blue); }
+
+    .back {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .back:hover { color: var(--blue); }
+
+    .hero {
+      padding: 95px 0 75px;
+    }
+
+    .eyebrow {
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      font-size: .75rem;
+      font-weight: 750;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      line-height: 1.08;
+      letter-spacing: -.06em;
+      max-width: 850px;
+      margin: 18px 0;
+    }
+
+    h1 em {
+      color: var(--blue);
+      font-style: normal;
+    }
+
+    .lead {
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    .status {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 7px 12px;
+      background: var(--pale);
+      color: var(--blue);
+      border-radius: 5px;
+      font-size: .82rem;
+      font-weight: 650;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 25px;
+    }
+
+    .tags span {
+      border: 1px solid var(--line);
+      padding: 5px 11px;
+      border-radius: 4px;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    section {
+      padding: 65px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    h2 {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      letter-spacing: -.05em;
+      margin: 8px 0 22px;
+      line-height: 1.2;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      margin: 0 0 10px;
+    }
+
+    p {
+      color: var(--muted);
+      font-size: .96rem;
+    }
+
+    .content {
+      max-width: 850px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-top: 30px;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 24px;
+    }
+
+    .card p {
+      margin-bottom: 0;
+      font-size: .9rem;
+    }
+
+    .number {
+      color: var(--blue);
+      font-weight: 750;
+      font-size: .85rem;
+      margin-bottom: 15px;
+    }
+
+    .source-box {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 28px;
+      margin-top: 25px;
+    }
+
+    .source-link {
+      display: inline-block;
+      color: var(--blue);
+      font-weight: 700;
+      margin-top: 12px;
+      font-size: .9rem;
+    }
+
+    .source-link:hover { text-decoration: underline; }
+
+    .placeholder {
+      min-height: 180px;
+      border: 1px dashed #b9c7d7;
+      border-radius: 10px;
+      background: #f5f8fb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 25px;
+      color: var(--muted);
+      margin-top: 25px;
+    }
+
+    .conclusion {
+      background: var(--ink);
+      color: white;
+      border-radius: 12px;
+      padding: 35px;
+    }
+
+    .conclusion p { color: #c4cfdd; }
+
+    footer {
+      padding: 28px 0;
+      color: var(--muted);
+      font-size: .82rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    @media (max-width: 650px) {
+      .cards { grid-template-columns: 1fr; }
+      .hero { padding: 65px 0; }
+      footer { display: block; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <nav class="wrap">
+    <a class="brand" href="index.html">OH<span>.</span></a>
+    <a class="back" href="index.html">← Retour au portfolio</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- PRESENTATION DU PROJET -->
+  <div class="wrap hero">
+
+    <div class="eyebrow">Data Visualisation · Power BI</div>
+
+    <h1>
+      Analyse du marché immobilier
+      <em>français</em>
+    </h1>
+
+    <p class="lead">
+      Ce projet consiste à explorer les transactions immobilières
+      réalisées en France à partir des données publiques DVF
+      (Demandes de valeurs foncières), mises à disposition par
+      la Direction générale des Finances publiques.
+
+      L'objectif est de concevoir un tableau de bord interactif
+      permettant d'étudier l'évolution des prix immobiliers,
+      la dynamique des transactions et les disparités
+      géographiques du marché.
+    </p>
+
+    <div class="status">Projet en cours de réalisation</div>
+
+    <div class="tags">
+      <span>Power BI</span>
+      <span>Power Query</span>
+      <span>DAX</span>
+      <span>Data Visualisation</span>
+      <span>DVF</span>
+    </div>
+
+  </div>
+
+  <!-- OBJECTIFS -->
+  <section>
+    <div class="wrap content">
+
+      <div class="eyebrow">01 / Objectifs</div>
+      <h2>Problématique et objectifs</h2>
+
+      <p>
+        Le marché immobilier français présente des différences
+        importantes selon les territoires, les types de biens
+        et les périodes. L'exploitation des données DVF permet
+        d'étudier ces variations et de mettre en évidence
+        les principales tendances du marché.
+      </p>
+
+      <p>Les objectifs de l'analyse sont les suivants :</p>
+
+      <div class="cards">
+
+        <div class="card">
+          <div class="number">01</div>
+          <h3>Étudier les prix immobiliers</h3>
+          <p>
+            Analyser les niveaux de prix et leur évolution
+            dans le temps.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="number">02</div>
+          <h3>Comparer les territoires</h3>
+          <p>
+            Identifier les disparités géographiques entre
+            régions et départements.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="number">03</div>
+          <h3>Analyser les transactions</h3>
+          <p>
+            Étudier le volume des ventes et leur répartition
+            selon les caractéristiques des biens.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="number">04</div>
+          <h3>Créer un outil interactif</h3>
+          <p>
+            Concevoir un tableau de bord facilitant
+            l'exploration et la lecture des indicateurs.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- DONNEES -->
+  <section>
+    <div class="wrap content">
+
+      <div class="eyebrow">02 / Données</div>
+      <h2>Présentation de la source</h2>
+
+      <p>
+        Les données utilisées proviennent de la base DVF
+        (Demandes de valeurs foncières), qui recense les
+        transactions immobilières déclarées en France.
+      </p>
+
+      <div class="source-box">
+        <h3>Demandes de valeurs foncières géolocalisées</h3>
+
+        <p>
+          Source : Direction générale des Finances publiques
+          (DGFiP), données disponibles sur la plateforme
+          officielle data.gouv.fr.
+        </p>
+
+        <a
+          class="source-link"
+          href="https://www.data.gouv.fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/"
+          target="_blank"
+          rel="noopener">
+          Consulter la base de données →
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- METHODOLOGIE -->
+  <section>
+    <div class="wrap">
+
+      <div class="eyebrow">03 / Méthodologie</div>
+      <h2>Étapes de réalisation</h2>
+
+      <div class="cards">
+
+        <div class="card">
+          <div class="number">01 — Préparation</div>
+          <h3>Exploration et nettoyage</h3>
+          <p>
+            Exploration de la structure des données,
+            traitement des valeurs manquantes, vérification
+            des formats et sélection des variables pertinentes.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="number">02 — Transformation</div>
+          <h3>Préparation avec Power Query</h3>
+          <p>
+            Transformation des données, création des variables
+            utiles et préparation d'une structure exploitable
+            dans Power BI.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="number">03 — Analyse</div>
+          <h3>Indicateurs avec DAX</h3>
+          <p>
+            Création de mesures pour analyser les transactions,
+            les montants des ventes et les prix au mètre carré.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="number">04 — Restitution</div>
+          <h3>Visualisation interactive</h3>
+          <p>
+            Conception de pages de reporting, de graphiques,
+            de cartes et de filtres interactifs.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTATS -->
+  <section>
+    <div class="wrap">
+
+      <div class="eyebrow">04 / Résultats</div>
+      <h2>Tableau de bord et analyses</h2>
+
+      <p class="content">
+        Cette section présentera les principales visualisations
+        réalisées dans Power BI ainsi que les enseignements
+        tirés de l'analyse des transactions immobilières.
+      </p>
+
+      <div class="placeholder">
+        Les visualisations et les résultats du projet
+        seront ajoutés ici après la réalisation du tableau
+        de bord Power BI.
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CONCLUSION -->
+  <section>
+    <div class="wrap">
+      <div class="conclusion">
+        <div class="eyebrow" style="color:#a9c5e5">
+          05 / Bilan
+        </div>
+
+        <h2>Enseignements du projet</h2>
+
+        <p>
+          Le bilan sera complété à l'issue de l'analyse,
+          avec une synthèse des tendances observées,
+          des résultats obtenus et des limites éventuelles
+          des données.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+</body>
+</html>
